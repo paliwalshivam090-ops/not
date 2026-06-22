@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('not_theme')||'pure-void');}catch(e){}})();</script>
+<title>N O T</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row">
+    <a class="brand-not" href="/">N O T</a>
+  </div>
+  <div class="sub-strip" id="subStrip">
+    <!-- filled by app.js -->
+  </div>
+</header>
+
+<!-- ── VIEW: HOME ──────────────────────────────────── -->
+<div id="view-home" class="view active">
+  <main>
+    <div id="myBadge"></div>
+    <div class="feed-header">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-type="all">All</button>
+        <button class="tab" data-type="photo">Photos</button>
+        <button class="tab" data-type="video">Videos</button>
+      </div>
+      <button class="btn btn-accent" id="shareBtn">+ Share</button>
+    </div>
+    <div class="grid" id="feedGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <strong>Nothing yet</strong>
+      Be the first to share a photo or video.
+    </div>
+  </main>
+</div>
+
+<!-- ── VIEW: CHAT ──────────────────────────────────── -->
+<div id="view-chat" class="view">
+  <main style="padding-top:0; padding-bottom:0; max-width:980px;">
+    <div class="chat-page-wrap" id="chatPageWrap">
+      <div class="chat-sidebar" id="chatSidebar">
+        <div class="chat-sidebar-header">Messages</div>
+        <div class="chat-sidebar-list" id="chatConvList"></div>
+      </div>
+      <div class="chat-thread-panel" id="chatThreadPanel">
+        <div class="chat-thread-header" id="chatThreadHeader" style="display:none;">
+          <button class="back-btn" id="chatBackBtn">←</button>
+          <div>
+            <div class="thread-title" id="chatThreadName">—</div>
+            <div class="uid-small" id="chatThreadUid"></div>
+          </div>
+        </div>
+        <div class="chat-empty-state" id="chatEmptyState">
+          <div>
+            <div style="font-size:32px; margin-bottom:10px;">💬</div>
+            Select a conversation or start a new one from a member's profile.
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages" style="display:none;"></div>
+        <form class="chat-input-row" id="chatForm" style="display:none;">
+          <input id="chatInput" type="text" placeholder="Message…" maxlength="2000" autocomplete="off" />
+          <button type="submit" class="chat-send-btn" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.5 21 3l-7.5 18-2.7-7.3L3 11.5z"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── VIEW: USERS ─────────────────────────────────── -->
+<div id="view-users" class="view">
+  <main>
+    <div class="feed-header" style="margin-top:10px;">
+      <div>
+        <strong style="font-size:18px;">Members</strong>
+      </div>
+      <input id="userSearch" type="text" placeholder="Search by name or ID…" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;width:200px;" />
+    </div>
+    <div class="users-list" id="usersList"></div>
+  </main>
+</div>
+
+<!-- ── UPLOAD MODAL ─────────────────────────────────── -->
+<div class="modal-backdrop" id="uploadBackdrop" style="display:none;">
+  <div class="modal">
+    <h2>Share a photo or video</h2>
+    <div class="form-error" id="uploadError"></div>
+    <form id="uploadForm">
+      <label class="file-drop" id="fileDropLabel" for="fileInput">
+        Click to choose a photo or video<br />
+        <span style="font-size:11px;">Photos up to 8MB · Videos up to 25MB</span>
+      </label>
+      <input id="fileInput" name="media" type="file" accept="image/*,video/*" required style="display:none;" />
+      <textarea id="captionInput" placeholder="Add a caption (optional)" maxlength="280"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelUpload">Cancel</button>
+        <button type="submit" class="btn btn-accent" id="submitUpload">Share</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── BOTTOM NAV ──────────────────────────────────── -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-view="home" id="navHome">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" data-view="chat" id="navChat">
+    <span class="badge-dot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat
+  </button>
+  <button class="nav-btn" data-view="users" id="navUsers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Members
+  </button>
+</nav>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/themes.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/chat.js"></script>
+</body>
+</html>

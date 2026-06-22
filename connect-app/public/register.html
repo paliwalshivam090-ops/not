@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('not_theme')||'pure-void');}catch(e){}})();</script>
+<title>Create your member ID &middot; N O T</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row"><a class="brand-not" href="/">N O T</a></div>
+  <div class="sub-strip">
+    <a class="icon-btn" href="/settings.html" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    <a class="btn btn-ghost btn-sm" href="/">Home</a>
+  </div>
+</header>
+
+<main style="padding-top: 10px;">
+  <div class="auth-shell" id="formView">
+    <h1>Create your member ID</h1>
+    <p class="sub">Pick a name and password. We'll generate a 10-digit member ID for you.</p>
+
+    <div class="form-error" id="formError"></div>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" maxlength="40" required autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="6" required autocomplete="new-password" />
+      </div>
+      <button class="btn btn-accent" type="submit" style="width:100%;">Create ID</button>
+    </form>
+
+    <div class="switch-link">Already have an ID? <a href="/login.html">Log in</a></div>
+  </div>
+
+  <div class="auth-shell" id="successView" style="display:none;">
+    <h1>You're in</h1>
+    <p class="sub">This is your member ID. Save it — you'll need it to log in.</p>
+    <div class="badge uid-reveal" style="display:block;">
+      <div class="badge-label">Member ID</div>
+      <div class="badge-uid" id="revealUid">----------</div>
+      <div class="badge-name" id="revealName"></div>
+      <div class="hint">Your ID is also shown in the top bar any time you're logged in. There's no recovery for a lost ID, so write it down somewhere safe.</div>
+    </div>
+    <button class="btn btn-accent" id="continueBtn" style="width:100%; margin-top:18px;">Continue to home</button>
+  </div>
+</main>
+
+<script>
+const form = document.getElementById('registerForm');
+const errorBox = document.getElementById('formError');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.textContent = '';
+  const name = document.getElementById('name').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errorBox.textContent = data.error || 'Something went wrong.';
+      return;
+    }
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('successView').style.display = 'block';
+    document.getElementById('revealUid').textContent = data.uid;
+    document.getElementById('revealName').textContent = data.name;
+  } catch (err) {
+    errorBox.textContent = 'Could not reach the server.';
+  }
+});
+
+document.getElementById('continueBtn').addEventListener('click', () => {
+  window.location.href = '/';
+});
+</script>
+</body>
+</html>

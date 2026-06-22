@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('not_theme')||'pure-void');}catch(e){}})();</script>
+<title>Settings &middot; N O T</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row"><a class="brand-not" href="/">N O T</a></div>
+  <div class="sub-strip">
+    <a class="icon-btn" href="/settings.html" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    <a class="btn btn-ghost btn-sm" href="/">Home</a>
+  </div>
+</header>
+
+<main>
+  <div class="settings-shell">
+    <h1>Settings</h1>
+    <p class="sub">Pick a theme. It applies right away and is saved to your account if you're logged in.</p>
+
+    <div class="theme-grid" id="themeGrid"></div>
+
+    <div style="margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);">
+      <a class="btn btn-ghost" href="/admin.html" style="font-size:12.5px;">Admin panel</a>
+    </div>
+  </div>
+</main>
+
+<script src="/js/themes.js"></script>
+<script>
+let me = null;
+
+async function loadMe() {
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) me = await res.json();
+  } catch {}
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function renderAuthArea() {
+  const el = document.getElementById('authArea');
+  if (me) {
+    el.innerHTML = `<span class="who">#${me.uid}</span> <span>${escapeHtml(me.name)}</span>`;
+  } else {
+    el.innerHTML = `<a class="btn btn-ghost" href="/login.html">Log in</a><a class="btn btn-accent" href="/register.html">Create ID</a>`;
+  }
+}
+
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') || DEFAULT_THEME;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('themeGrid');
+  const active = currentTheme();
+  grid.innerHTML = THEME_LIST.map((t) => `
+    <button class="theme-swatch ${t.id === active ? 'active' : ''}" data-theme-id="${t.id}">
+      <span class="theme-preview">
+        <span style="background:${t.colors[0]}"></span>
+        <span style="background:${t.colors[1]}"></span>
+        <span style="background:${t.colors[2]}"></span>
+      </span>
+      <span class="theme-name">${t.label}</span>
+      <span class="theme-check">&check; Active</span>
+    </button>
+  `).join('');
+}
+
+document.getElementById('themeGrid').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.theme-swatch');
+  if (!btn) return;
+  const themeId = btn.dataset.themeId;
+  applyTheme(themeId);
+  renderGrid();
+
+  if (me) {
+    try {
+      await fetch('/api/settings/theme', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme: themeId }),
+      });
+    } catch {}
+  }
+});
+
+(async function init() {
+  await loadMe();
+  if (me && me.theme) applyTheme(me.theme);
+  renderAuthArea();
+  renderGrid();
+})();
+</script>
+</body>
+</html>

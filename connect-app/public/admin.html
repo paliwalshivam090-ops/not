@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('not_theme')||'pure-void');}catch(e){}})();</script>
+<title>Admin &middot; N O T</title>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .admin-table th, .admin-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .admin-table th { color: var(--text-dim); font-weight: 500; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
+  .admin-table .uid-cell { font-family: var(--font-mono); color: var(--accent); }
+  .admin-table .follower-edit { display: flex; gap: 6px; align-items: center; }
+  .admin-table .follower-edit input {
+    width: 90px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 8px; border-radius: 6px; font-size: 12.5px; font-family: var(--font-mono);
+  }
+  .admin-table .follower-edit button {
+    background: var(--accent); color: var(--accent-contrast); border: none;
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  }
+  .admin-table .saved-tick { color: #3ecf6e; font-size: 12px; opacity: 0; transition: opacity .2s; }
+  .admin-table .saved-tick.show { opacity: 1; }
+  .admin-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-row"><a class="brand-not" href="/">N O T</a></div>
+  <div class="sub-strip">
+    <a class="icon-btn" href="/settings.html" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    <a class="btn btn-ghost btn-sm" href="/">Home</a>
+  </div>
+</header>
+
+<main style="max-width: 920px;">
+
+  <div id="gateView" class="auth-shell">
+    <h1>Admin panel</h1>
+    <p class="sub">Enter the admin password to continue.</p>
+    <div class="form-error" id="gateError"></div>
+    <form id="gateForm">
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" required autocomplete="off" />
+      </div>
+      <button class="btn btn-accent" type="submit" style="width:100%;">Enter</button>
+    </form>
+  </div>
+
+  <div id="panelView" style="display:none;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0 20px;">
+      <h1 style="margin:0; font-size:20px;">All N IDs</h1>
+      <button class="btn btn-ghost" id="logoutAdminBtn">Log out of admin</button>
+    </div>
+
+    <div class="admin-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>N ID</th>
+            <th>Name</th>
+            <th>Real followers</th>
+            <th>Set bonus followers</th>
+            <th>Total shown</th>
+          </tr>
+        </thead>
+        <tbody id="userRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script src="/js/themes.js"></script>
+<script>
+async function loadMe() {
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) return await res.json();
+  } catch {}
+  return null;
+}
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+async function renderAuthArea() {
+  const me = await loadMe();
+  const el = document.getElementById('authArea');
+  if (me) {
+    el.innerHTML = `<a class="who-link" href="/profile.html?uid=${me.uid}"><span class="who">#${me.uid}</span> <span>${escapeHtml(me.name)}</span></a>`;
+  } else {
+    el.innerHTML = `<a class="btn btn-ghost" href="/login.html">Log in</a>`;
+  }
+}
+
+function renderRow(u) {
+  return `
+    <tr data-uid="${u.uid}">
+      <td class="uid-cell">#${u.uid}</td>
+      <td>${escapeHtml(u.name)}</td>
+      <td>${u.realFollowerCount}</td>
+      <td>
+        <div class="follower-edit">
+          <input type="number" min="0" step="1" value="${u.adminBonusFollowers}" />
+          <button data-action="save">Save</button>
+          <span class="saved-tick">&check; saved</span>
+        </div>
+      </td>
+      <td class="total-cell" title="${u.totalFollowerCount} followers">${formatCount(u.totalFollowerCount)}</td>
+    </tr>
+  `;
+}
+
+async function loadUsers() {
+  const res = await fetch('/api/admin/users');
+  if (!res.ok) return;
+  const users = await res.json();
+  document.getElementById('userRows').innerHTML = users.map(renderRow).join('');
+}
+
+document.getElementById('userRows').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-action="save"]');
+  if (!btn) return;
+  const row = btn.closest('tr');
+  const uid = row.dataset.uid;
+  const input = row.querySelector('input');
+  const bonus = parseInt(input.value, 10);
+  if (!Number.isInteger(bonus) || bonus < 0) return;
+
+  btn.disabled = true;
+  const res = await fetch(`/api/admin/users/${uid}/followers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bonus }),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    const totalCell = row.querySelector('.total-cell');
+    totalCell.textContent = formatCount(data.followerCount);
+    totalCell.title = `${data.followerCount} followers`;
+    const tick = row.querySelector('.saved-tick');
+    tick.classList.add('show');
+    setTimeout(() => tick.classList.remove('show'), 1500);
+  }
+  btn.disabled = false;
+});
+
+document.getElementById('gateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorBox = document.getElementById('gateError');
+  errorBox.textContent = '';
+  const password = document.getElementById('pw').value;
+
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    errorBox.textContent = data.error || 'Wrong password.';
+    return;
+  }
+  document.getElementById('gateView').style.display = 'none';
+  document.getElementById('panelView').style.display = 'block';
+  loadUsers();
+});
+
+document.getElementById('logoutAdminBtn').addEventListener('click', async () => {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  document.getElementById('panelView').style.display = 'none';
+  document.getElementById('gateView').style.display = 'block';
+  document.getElementById('pw').value = '';
+});
+
+(async function init() {
+  renderAuthArea();
+  const res = await fetch('/api/admin/check');
+  const data = await res.json();
+  if (data.isAdmin) {
+    document.getElementById('gateView').style.display = 'none';
+    document.getElementById('panelView').style.display = 'block';
+    loadUsers();
+  }
+})();
+</script>
+</body>
+</html>

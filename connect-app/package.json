@@ -1,0 +1,17 @@
+{
+  "name": "connect-id-app",
+  "version": "1.0.0",
+  "description": "Member-ID based site: register with a 10-digit UID, share photos/videos on the home feed, chat with other members.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^2.0.1",
+    "socket.io": "^4.7.5"
+  }
+}
